@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pth
+*.pt
+*.bin
+*.safetensors
+*.onnx
+.streamlit/
+*.egg-info/
+dist/
+build/
+.DS_Store
+Thumbs.db
+tests/test_images/
+*.log

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UVM — Upload an Image (S-01)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="review-bar">
+    <div class="review-bar__inner">
+      <span class="review-bar__label">Design review — S-01 Drop zone state</span>
+      <div class="review-bar__controls" role="group" aria-label="Drop zone preview state">
+        <button type="button" class="review-tab is-active" data-state="default">Default</button>
+        <button type="button" class="review-tab" data-state="dragover">Drag-over</button>
+        <button type="button" class="review-tab" data-state="focus">Keyboard-focus</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-shell">
+    <header class="app-header">
+      <div class="app-header__brand">
+        <h1 class="app-header__wordmark"><span class="app-header__mark" aria-hidden="true">U</span> UVM</h1>
+        <span class="app-header__fullname">Universal Visual Machine</span>
+        <span class="app-header__tagline">See it. Question it. Verify it.</span>
+      </div>
+      <nav class="app-header__nav">
+        <a href="./s12_about.html" class="app-header__link">About these results</a>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <p class="muted" style="margin:0;">Upload an image, ask a question, and explore the answer alongside what an object detector found.</p>
+
+      <ol class="steps" aria-label="Analysis steps">
+        <li class="step is-active" aria-current="step"><span class="step__num">1</span> Upload an image</li>
+        <li class="step"><span class="step__num">2</span> Ask a question</li>
+        <li class="step"><span class="step__num">3</span> Review the results</li>
+      </ol>
+
+      <section class="card" aria-labelledby="upload-heading">
+        <h2 id="upload-heading" class="sr-only">Image upload</h2>
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload an image">
+          <svg class="drop-zone__icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+          <p id="drop-zone-title" class="drop-zone__title">Drag an image here or browse</p>
+          <button type="button" class="btn btn--secondary" tabindex="-1">Browse files</button>
+          <p class="text-xs muted" style="margin:0;">JPG, PNG or WEBP · up to 10 MB · up to 4096 × 4096 px · one image at a time</p>
+        </div>
+      </section>
+
+      <section class="card card--subtle" aria-labelledby="question-heading">
+        <label id="question-heading" for="q-disabled" class="field-label muted">Your question</label>
+        <textarea id="q-disabled" class="textarea" rows="3" disabled aria-disabled="true" placeholder="Upload an image first, then ask a question about it"></textarea>
+        <div class="field-meta">
+          <span class="text-xs muted">Disabled until an image is uploaded</span>
+          <span class="char-counter muted" aria-disabled="true">0 / 500</span>
+        </div>
+        <div style="margin-top: var(--sp-3);">
+          <button type="button" class="btn btn--primary btn--full" disabled aria-disabled="true">Analyse</button>
+          <p class="text-xs muted" style="margin: var(--sp-2) 0 0 0; text-align:center;">Upload an image and enter a question to begin</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="examples-heading">
+        <p id="examples-heading" class="text-xs muted" style="margin:0 0 var(--sp-2) 0; font-weight:600;">Example questions</p>
+        <div class="example-chips">
+          <span class="example-chip example-chip--static">What objects are visible in this image?</span>
+          <span class="example-chip example-chip--static">What is happening in the scene?</span>
+          <span class="example-chip example-chip--static">What colour is the vehicle?</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Results are model predictions, not verified facts.</span>
+      <span class="mockup-tag">Design mockup — sample data, not real model output</span>
+    </footer>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('drop-zone');
+    const title = document.getElementById('drop-zone-title');
+    const tabs = document.querySelectorAll('.review-tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('is-active'));
+        tab.classList.add('is-active');
+        const state = tab.dataset.state;
+        dropZone.classList.remove('is-dragover', 'is-focused');
+        if (state === 'dragover') {
+          dropZone.classList.add('is-dragover');
+          title.textContent = 'Drop to upload';
+        } else if (state === 'focus') {
+          dropZone.classList.add('is-focused');
+          title.textContent = 'Drag an image here or browse';
+          dropZone.focus();
+        } else {
+          title.textContent = 'Drag an image here or browse';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

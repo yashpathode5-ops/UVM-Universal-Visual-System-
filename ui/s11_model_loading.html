@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UVM — Model Loading / Unavailable (S-11)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="review-bar">
+    <div class="review-bar__inner">
+      <span class="review-bar__label">Design review — S-11 Model Lifecycle</span>
+      <div class="review-bar__controls" role="group" aria-label="Model lifecycle states">
+        <button type="button" class="review-tab is-active" data-state="M1">M1: Loading</button>
+        <button type="button" class="review-tab" data-state="M2">M2: Ready</button>
+        <button type="button" class="review-tab" data-state="M3">M3: Det failed</button>
+        <button type="button" class="review-tab" data-state="M4">M4: VQA failed</button>
+        <button type="button" class="review-tab" data-state="M5">M5: Both failed</button>
+        <button type="button" class="review-tab" data-state="M6">M6: Offline</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-shell">
+    <header class="app-header">
+      <div class="app-header__brand">
+        <h1 class="app-header__wordmark"><span class="app-header__mark" aria-hidden="true">U</span> UVM</h1>
+        <span class="app-header__fullname">Universal Visual Machine</span>
+        <span class="app-header__tagline">See it. Question it. Verify it.</span>
+      </div>
+      <nav class="app-header__nav">
+        <a href="./s12_about.html" class="app-header__link">About these results</a>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <!-- Model Status Card -->
+      <section id="model-status-card" class="card" role="status" aria-live="polite" aria-label="Model status">
+        <!-- Rendered by JS for M1 - M6 -->
+      </section>
+
+      <ol class="steps" aria-label="Analysis steps">
+        <li class="step is-active" aria-current="step"><span class="step__num">1</span> Upload an image</li>
+        <li class="step"><span class="step__num">2</span> Ask a question</li>
+        <li class="step"><span class="step__num">3</span> Review the results</li>
+      </ol>
+
+      <!-- Upload Card -->
+      <section class="card" aria-labelledby="upload-heading">
+        <h2 id="upload-heading" class="card__title">Upload an image</h2>
+        <div id="upload-dropzone" class="drop-zone" tabindex="0" role="button" aria-label="Upload an image">
+          <svg class="drop-zone__icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <p class="drop-zone__title">Drag an image here or browse</p>
+          <button type="button" id="browse-btn" class="btn btn--secondary">Browse files</button>
+          <p id="upload-helper" class="text-xs muted" style="margin:0;">JPG, PNG or WEBP · up to 10 MB · up to 4096 × 4096 px · one image at a time</p>
+        </div>
+        <p id="upload-disabled-reason" class="text-xs muted" style="margin: var(--sp-2) 0 0 0;" hidden>Upload is disabled because neither model could be loaded. Retry loading above.</p>
+      </section>
+
+      <!-- Question Card (Disabled until image uploaded) -->
+      <section class="card" aria-labelledby="q-label">
+        <label id="q-label" for="q-input" class="field-label muted">Your question</label>
+        <textarea id="q-input" class="textarea" rows="3" disabled aria-disabled="true" placeholder="Upload an image first, then ask a question about it"></textarea>
+        <div class="field-meta">
+          <span class="char-counter">0 / 500</span>
+        </div>
+        <div style="margin-top:var(--sp-4);">
+          <button type="button" class="btn btn--primary btn--full" disabled aria-disabled="true">Analyse</button>
+          <p class="text-xs muted" style="margin:var(--sp-2) 0 0 0;">Upload an image and enter a question to begin</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Results are model predictions, not verified facts.</span>
+      <span class="mockup-tag">Design mockup — sample data, not real model output</span>
+    </footer>
+  </div>
+
+  <script>
+    const card = document.getElementById('model-status-card');
+    const dropzone = document.getElementById('upload-dropzone');
+    const browseBtn = document.getElementById('browse-btn');
+    const disabledReason = document.getElementById('upload-disabled-reason');
+    const tabs = document.querySelectorAll('.review-tab');
+
+    function setUploadEnabled(enabled) {
+      dropzone.classList.toggle('is-disabled', !enabled);
+      dropzone.setAttribute('aria-disabled', String(!enabled));
+      dropzone.tabIndex = enabled ? 0 : -1;
+      browseBtn.disabled = !enabled;
+      disabledReason.hidden = enabled;
+    }
+
+    function renderState(st) {
+      if (st === 'M1') {
+        card.className = 'card stack-md';
+        card.innerHTML = `
+          <div>
+            <h2 class="card__title" style="margin-bottom:4px;">Getting ready</h2>
+            <p class="text-sm muted" style="margin:0;">UVM is loading its models. The first run can take several minutes because model files may need to be downloaded. This only happens once.</p>
+          </div>
+          <ul class="stage-list">
+            <li class="stage-item is-active">
+              <span class="stage-item__left"><span class="spinner" aria-hidden="true"></span> VQA model</span>
+              <span class="chip chip--info">Loading</span>
+            </li>
+            <li class="stage-item is-pending">
+              <span class="stage-item__left"><span aria-hidden="true">○</span> Object detector</span>
+              <span class="chip chip--muted">Waiting</span>
+            </li>
+          </ul>
+        `;
+        setUploadEnabled(false);
+        disabledReason.textContent = 'Upload will become available once models finish loading.';
+        disabledReason.hidden = false;
+      } else if (st === 'M2') {
+        card.className = 'card';
+        card.style.padding = 'var(--sp-3) var(--sp-4)';
+        card.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2);">
+            <span class="chip chip--ok"><span aria-hidden="true">✓</span> Models ready</span>
+            <button type="button" class="btn btn--text" style="min-height:36px; padding:4px 10px;" aria-label="Dismiss model ready status">Dismiss</button>
+          </div>
+        `;
+        setUploadEnabled(true);
+      } else if (st === 'M3') {
+        card.className = 'card stack-md';
+        card.style.padding = 'var(--sp-5)';
+        card.innerHTML = `
+          <ul class="stage-list">
+            <li class="stage-item is-done">
+              <span class="stage-item__left"><span aria-hidden="true">✓</span> VQA model</span>
+              <span class="chip chip--ok">Ready</span>
+            </li>
+            <li class="stage-item">
+              <span class="stage-item__left"><span aria-hidden="true">✕</span> Object detector</span>
+              <span class="chip chip--err">Failed</span>
+            </li>
+          </ul>
+          <div class="notice-banner notice--warning">
+            <span class="notice-banner__icon" aria-hidden="true">⚠</span>
+            <div style="flex:1;">
+              <p class="notice-banner__title">Object detection isn't available</p>
+              <p class="notice-banner__body">Object detection isn't available. You can still ask questions; you'll get an answer without detections.</p>
+              <div style="margin-top:var(--sp-2);"><span class="code-tag">E-MODEL-DET-LOAD</span></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--secondary">Retry loading</button>
+          </div>
+        `;
+        setUploadEnabled(true);
+      } else if (st === 'M4') {
+        card.className = 'card stack-md';
+        card.style.padding = 'var(--sp-5)';
+        card.innerHTML = `
+          <ul class="stage-list">
+            <li class="stage-item">
+              <span class="stage-item__left"><span aria-hidden="true">✕</span> VQA model</span>
+              <span class="chip chip--err">Failed</span>
+            </li>
+            <li class="stage-item is-done">
+              <span class="stage-item__left"><span aria-hidden="true">✓</span> Object detector</span>
+              <span class="chip chip--ok">Ready</span>
+            </li>
+          </ul>
+          <div class="notice-banner notice--warning">
+            <span class="notice-banner__icon" aria-hidden="true">⚠</span>
+            <div style="flex:1;">
+              <p class="notice-banner__title">Question answering isn't available</p>
+              <p class="notice-banner__body">Question answering isn't available. You can still run object detection, but no answer will be generated.</p>
+              <div style="margin-top:var(--sp-2);"><span class="code-tag">E-MODEL-VQA-LOAD</span></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--secondary">Retry loading</button>
+          </div>
+        `;
+        setUploadEnabled(true);
+      } else if (st === 'M5') {
+        card.className = 'card stack-md';
+        card.style.padding = 'var(--sp-5)';
+        card.innerHTML = `
+          <div class="notice-banner notice--error" role="alert">
+            <span class="notice-banner__icon" aria-hidden="true">✕</span>
+            <div style="flex:1;">
+              <p class="notice-banner__title">UVM couldn't load its models</p>
+              <p class="notice-banner__body">Check your internet connection for the first run, then see the setup instructions in the README.</p>
+              <div style="margin-top:var(--sp-2);"><span class="code-tag">E-MODEL-ALL-LOAD</span></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--primary">Retry loading</button>
+          </div>
+        `;
+        setUploadEnabled(false);
+        disabledReason.textContent = 'Upload is disabled because neither model could be loaded. Retry loading above.';
+      } else if (st === 'M6') {
+        card.className = 'card';
+        card.style.padding = 'var(--sp-3) var(--sp-4)';
+        card.innerHTML = `
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2);">
+            <span class="chip chip--info"><span aria-hidden="true">ℹ</span> Running offline using locally saved models.</span>
+            <span class="chip chip--ok"><span aria-hidden="true">✓</span> Models ready</span>
+          </div>
+        `;
+        setUploadEnabled(true);
+      }
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('is-active'));
+        tab.classList.add('is-active');
+        renderState(tab.dataset.state);
+      });
+    });
+
+    renderState('M1');
+  </script>
+</body>
+</html>
